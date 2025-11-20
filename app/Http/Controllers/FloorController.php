@@ -24,6 +24,7 @@ class FloorController extends Controller
                     'image' => $floor->image
                 ];
             });
+            
             return response()->json($floor);
         }
 
