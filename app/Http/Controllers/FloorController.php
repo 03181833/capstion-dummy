@@ -2,122 +2,111 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Floor;
 use App\Models\Project;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class FloorController extends Controller
 {
-    // Show floor list (AJAX)
     public function index(Request $request)
     {
-        if ($request->ajax()) {
-            $floor= Floor::with('project')->get()->map(function($floor){
-                return [
-                    'id' => $floor->id,
-                    'project_name' => $floor->project->name,
-                    'name' => $floor->name,
-                    'gross_area' => $floor->gross_area,
-                    'net_area' => $floor->net_area,
-                    'status' => $floor->status,
-                    'type' => json_decode($floor->type),
-                    'image' => $floor->image
-                ];
-            }); 
+        $q = $request->query('q');
+        $query = Floor::with('project');
 
-            return response()->json($floor);
+        if ($q) {
+            $query->where('name', 'like', "%{$q}%")
+                  ->orWhere('type', 'like', "%{$q}%")
+                  ->orWhere('status', 'like', "%{$q}%");
         }
 
-        return view('floor.index');
+        $floors = $query->orderBy('created_at', 'desc')->paginate(5)->withQueryString();
+
+        return view('floor.index', compact('floors', 'q'));
     }
 
-    // Show create floor form
     public function create()
     {
-        $projects = Project::all();
+        $projects = Project::all(); // dropdown
         return view('floor.create', compact('projects'));
     }
 
-    // Store new floor (AJAX)
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'project_id' => 'required|exists:projects,id',
             'name' => 'required|string|max:255',
             'gross_area' => 'required|numeric',
             'net_area' => 'required|numeric',
-            'status' => 'required|string',
-            'type' => 'required|array',
+            'status' => 'required|in:pending,inprogress,complete',
+            'type' => 'required|string',
             'description' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'image' => 'nullable|image|max:2048',
         ]);
 
-        $floor = new Floor();
-        $floor->project_id = $request->project_id;
-        $floor->name = $request->name;
-        $floor->gross_area = $request->gross_area;
-        $floor->net_area = $request->net_area;
-        $floor->status = $request->status;
-        $floor->type = json_encode($request->type);
-        $floor->description = $request->description;
-
         if ($request->hasFile('image')) {
-            $floor->image = $request->file('image')->store('floor','public');
+            $path = $request->file('image')->store('public/images', ['disk' => 'public']);
+            $validated['image'] = basename($path);
         }
 
-        $floor->save();
+        Floor::create($validated);
 
-        return response()->json(['success' => 'Floor added successfully!']);
+        return redirect()->route('floors.index')->with('success', 'Floor created successfully.');
     }
- 
-    // Show edit form
-    public function edit(Floor $floor)
+
+    public function show($id)
     {
+        $floor = Floor::with('project')->findOrFail($id);
+        return view('floor.show', compact('floor'));
+    }
+
+    public function edit($id)
+    {
+        $floor = Floor::findOrFail($id);
         $projects = Project::all();
-        return view('floor.edit', compact('floor','projects'));
+        return view('floor.edit', compact('floor', 'projects'));
     }
 
-    // Update floor (AJAX)
-    public function update(Request $request, Floor $floor)
+    public function update(Request $request, $id)
     {
-        $request->validate([
+        $floor = Floor::findOrFail($id);
+
+        $validated = $request->validate([
             'project_id' => 'required|exists:projects,id',
             'name' => 'required|string|max:255',
             'gross_area' => 'required|numeric',
             'net_area' => 'required|numeric',
-            'status' => 'required|string',
-            'type' => 'required|array',
+            'status' => 'required|in:pending,inprogress,complete',
+            'type' => 'required|string',
             'description' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'image' => 'nullable|image|max:2048',
         ]);
 
-        $floor->project_id = $request->project_id;
-        $floor->name = $request->name;
-        $floor->gross_area = $request->gross_area;
-        $floor->net_area = $request->net_area;
-        $floor->status = $request->status;
-        $floor->type = json_encode($request->type);
-        $floor->description = $request->description;
-
         if ($request->hasFile('image')) {
-            if($floor->image){
-                \Storage::disk('public')->delete($floor->image);
+
+            if ($floor->image && Storage::disk('public')->exists('public/images/' . $floor->image)) {
+                Storage::disk('public')->delete('public/images/' . $floor->image);
             }
-            $floor->image = $request->file('image')->store('floor','public');
+
+            $path = $request->file('image')->store('public/images', ['disk' => 'public']);
+            $validated['image'] = basename($path);
         }
 
-        $floor->save();
+        $floor->update($validated);
 
-        return response()->json(['success' => 'Floor updated successfully!']);
+        return redirect()->route('floors.index')->with('success', 'Floor updated successfully.');
     }
 
-    // Delete floor (AJAX)
-    public function destroy(Floor $floor)
+    public function destroy($id)
     {
-        if($floor->image){
-            \Storage::disk('public')->delete($floor->image);
+        $floor = Floor::findOrFail($id);
+
+        if ($floor->image && Storage::exists('public/images/' . $floor->image)) {
+            Storage::delete('public/images/' . $floor->image);
         }
+
         $floor->delete();
-        return response()->json(['success' => 'Floor deleted successfully!']);
+
+        return redirect()->route('floors.index')->with('success', 'Floor deleted successfully.');
     }
 }

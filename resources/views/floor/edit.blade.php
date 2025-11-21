@@ -1,113 +1,91 @@
-{{-- @extends('layouts.app')
+@extends('layouts.app')
 
 @section('title', 'Edit Floor')
 
 @section('content')
 <div class="container-fluid mt-2">
-    <div class="row justify-content-center">
-        <div class="col-12 col-md-8">
-            <div class="card p-4 shadow-sm">
-                <form id="floorEditForm" action="{{ route('floor.update', $floor->id) }}" method="POST" enctype="multipart/form-data">
-                    @csrf
-                    @method('PUT')
 
-                    <!-- First Row: Project, Floor Name, Gross Area -->
-                    <div class="row mb-3">
-                        <div class="col-md-4">
-                            <label class="form-label">Project</label>
-                            <select name="project_id" class="form-select" required>
-                                <option value="">Select Project</option>
-                                @foreach($projects as $project)
-                                    <option value="{{ $project->id }}" {{ $floor->project_id == $project->id ? 'selected' : '' }}>{{ $project->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Floor Name</label>
-                            <input type="text" name="name" class="form-control" value="{{ $floor->name }}" required>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Gross Area</label>
-                            <input type="number" name="gross_area" class="form-control" value="{{ $floor->gross_area }}" required>
-                        </div>
-                    </div>
+    <div class="card shadow-sm p-4">
 
-                    <!-- Second Row: Net Area, Status, Type -->
-                    <div class="row mb-3">
-                        <div class="col-md-4">
-                            <label class="form-label">Net Area</label>
-                            <input type="number" name="net_area" class="form-control" value="{{ $floor->net_area }}" required>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Status</label>
-                            <select name="status" class="form-select" required>
-                                <option value="pending" {{ $floor->status == 'pending' ? 'selected' : '' }}>Pending</option>
-                                <option value="inprogress" {{ $floor->status == 'inprogress' ? 'selected' : '' }}>In Progress</option>
-                                <option value="complete" {{ $floor->status == 'complete' ? 'selected' : '' }}>Complete</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Type</label>
-                            <select name="type[]" class="form-select select2" multiple required>
-                                @foreach(['office','shop','apartment'] as $type)
-                                    <option value="{{ $type }}" {{ in_array($type,json_decode($floor->type)) ? 'selected' : '' }}>{{ ucfirst($type) }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
+        <form action="{{ route('floors.update', $floor->id) }}" method="POST" enctype="multipart/form-data">
+            @csrf
 
-                    <!-- Description -->
-                    <div class="row mb-3">
-                        <div class="col-12">
-                            <label class="form-label">Description</label>
-                            <textarea name="description" class="form-control" rows="3">{{ $floor->description }}</textarea>
-                        </div>
-                    </div>
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label>Project</label>
+                    <select name="project_id" class="form-select">
+                        @foreach($projects as $project)
+                            <option value="{{ $project->id }}"
+                                {{ $project->id == $floor->project_id ? 'selected' : '' }}>
+                                {{ $project->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
 
-                    <!-- Image -->
-                    <div class="row mb-4">
-                        <div class="col-12">
-                            <label class="form-label">Floor Image</label>
-                            <input type="file" name="image" class="form-control">
-                            @if($floor->image)
-                                <img src="{{ asset('storage/'.$floor->image) }}" width="100" class="mt-2">
-                            @endif
-                        </div>
-                    </div>
+                <div class="col-md-4">
+                    <label>Name</label>
+                    <input type="text" name="name" class="form-control"
+                           value="{{ old('name', $floor->name) }}">
+                </div>
 
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-primary btn-lg">Update Floor</button>
-                    </div>
-                </form>
+                <div class="col-md-4">
+                    <label>Status</label>
+                    <select name="status" class="form-select">
+                        <option value="pending"     {{ $floor->status=='pending' ? 'selected':'' }}>Pending</option>
+                        <option value="inprogress"  {{ $floor->status=='inprogress' ? 'selected':'' }}>In Progress</option>
+                        <option value="complete"    {{ $floor->status=='complete' ? 'selected':'' }}>Complete</option>
+                    </select>
+                </div>
             </div>
-        </div>
+
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label>Gross Area</label>
+                    <input type="number" name="gross_area" class="form-control"
+                           value="{{ old('gross_area', $floor->gross_area) }}">
+                </div>
+
+                <div class="col-md-4">
+                    <label>Net Area</label>
+                    <input type="number" name="net_area" class="form-control"
+                           value="{{ old('net_area', $floor->net_area) }}">
+                </div>
+
+                <div class="col-md-4">
+                    <label>Type</label>
+                    <select name="type" class="form-select">
+                        <option value="office"    {{ $floor->type=='office' ? 'selected':'' }}>Office</option>
+                        <option value="shop"      {{ $floor->type=='shop' ? 'selected':'' }}>Shop</option>
+                        <option value="apartment" {{ $floor->type=='apartment' ? 'selected':'' }}>Apartment</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label>Description</label>
+                <textarea class="form-control" name="description" rows="4">
+                    {{ old('description', $floor->description) }}
+                </textarea>
+            </div>
+
+            <div class="mb-3">
+                <label>Floor Image</label><br>
+                @if($floor->image)
+                    <img src="{{ asset('storage/public/images/'.$floor->image) }}"
+                         class="img-fluid rounded mb-2" style="width:150px">
+                @endif
+                <input type="file" name="image" class="form-control mt-2">
+            </div>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary">Update Floor</button>
+                <a href="{{ route('floors.index') }}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+
+        </form>
+
     </div>
+
 </div>
-
-<script>
-$(document).ready(function(){
-    $('.select2').select2({ placeholder: "Select Type(s)", allowClear:true, width:'100%' });
-
-    $('#floorEditForm').submit(function(e){
-        e.preventDefault();
-        let formData = new FormData(this);
-
-        $.ajax({
-            url: "{{ route('floor.update', $floor->id) }}",
-            type: "POST",
-            data: formData,
-            contentType: false,
-            processData: false,
-            success: function(response){
-                alert(response.success);
-                window.location.href = "{{ route('floor.index') }}";
-            },
-            error: function(err){
-                console.log(err);
-                alert('Error updating floor');
-            }
-        });
-    });
-});
-</script>
-@endsection --}}
+@endsection
