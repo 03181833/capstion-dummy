@@ -23,8 +23,8 @@ class FloorController extends Controller
                     'type' => json_decode($floor->type),
                     'image' => $floor->image
                 ];
-            });
-            
+            }); 
+
             return response()->json($floor);
         }
 
