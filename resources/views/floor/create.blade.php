@@ -23,7 +23,10 @@
         <div class="col-12">
             <div class="card shadow-sm p-4">
 
-                <form action="{{ route('floors.store') }}" method="POST" enctype="multipart/form-data">
+                <form id="floor-creation-form"
+                {{-- action="{{ route('floors.store') }}" 
+                method="POST"  --}}
+                enctype="multipart/form-data">
                     @csrf
 
                     <div class="row mb-3">
@@ -48,7 +51,7 @@
                             @enderror
                         </div>
 
-                        <div class="col-md-4">
+                       <div class="col-md-4">
                             <label for="type" class="form-label">Type</label>
                             <select name="type" class="form-select" required>
                                 <option value="office">Office</option>
@@ -60,8 +63,6 @@
                             @enderror
                         </div>
                     </div>
-
-
                     <div class="row mb-3">
                         <div class="col-md-4">
                             <label for="gross_area" class="form-label">Gross Area</label>
@@ -91,7 +92,7 @@
                             @enderror
                         </div>
                     </div>
-
+   
 
                     <div class="row mb-3">
                         <div class="col-12">
@@ -130,7 +131,33 @@ $(document).ready(function() {
     $('.select2').select2({
         placeholder: "Select Project",
         allowClear: true,
-        width: '100%'
+        width: '100%' // ensures it fits bootstrap form width
+    });
+});
+
+$('#floor-creation-form').on('submit', function(e) {
+    e.preventDefault();
+
+    var formData = new FormData(this);
+
+    $.ajax({
+        url: "{{ route('floors.store') }}",
+        type: "POST",
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(response) {
+            alert('Floor added successfully!');
+            // window.location.href = "{{ route('floors.index') }}";
+        },
+        error: function(xhr) {
+            var errors = xhr.responseJSON.errors;
+            var errorMessages = '';
+            $.each(errors, function(key, value) {
+                errorMessages += value[0] + '\n';
+            });
+            alert('Error:\n' + errorMessages);
+        }
     });
 });
 </script>

@@ -7,7 +7,10 @@
 
     <div class="card shadow-sm p-4">
 
-        <form action="{{ route('floors.update', $floor->id) }}" method="POST" enctype="multipart/form-data">
+        <form id="floor-edit-form"
+        {{-- action="{{ route('floors.update', $floor->id) }}" 
+        method="POST" --}}
+         enctype="multipart/form-data">
             @csrf
 
             <div class="row mb-3">
@@ -88,4 +91,26 @@
     </div>
 
 </div>
+<script>
+    $('#floor-edit-form').on('submit', function(e) {
+        e.preventDefault();
+
+        let formData = new FormData(this);
+
+        $.ajax({
+            url: "{{ route('floors.update', $floor->id) }}",
+            type: "POST",
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                alert('Floor updated successfully!');
+                window.location.href = "{{ route('floors.index') }}";
+            },
+            error: function(xhr) {
+                alert('An error occurred while updating the floor.');
+            }
+        });
+    });
+</script>
 @endsection

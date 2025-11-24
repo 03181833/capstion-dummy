@@ -19,4 +19,9 @@ class Project extends Model
         'desc',
         'image'
     ];
+
+    public function floors()
+    {
+        return $this->hasMany(Floor::class);
+    }
 }

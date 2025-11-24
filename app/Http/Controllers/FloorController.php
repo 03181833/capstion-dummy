@@ -20,7 +20,7 @@ class FloorController extends Controller
                   ->orWhere('status', 'like', "%{$q}%");
         }
 
-        $floors = $query->orderBy('created_at', 'desc')->paginate(5)->withQueryString();
+        $floors = $query->orderBy('created_at', 'desc')->paginate(10)->withQueryString();
 
         return view('floor.index', compact('floors', 'q'));
     }
@@ -31,28 +31,34 @@ class FloorController extends Controller
         return view('floor.create', compact('projects'));
     }
 
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'project_id' => 'required|exists:projects,id',
-            'name' => 'required|string|max:255',
-            'gross_area' => 'required|numeric',
-            'net_area' => 'required|numeric',
-            'status' => 'required|in:pending,inprogress,complete',
-            'type' => 'required|string',
-            'description' => 'nullable|string',
-            'image' => 'nullable|image|max:2048',
-        ]);
+   public function store(Request $request)
+{
+    $validated = $request->validate([
+        'project_id' => 'required|exists:projects,id',
+        'name' => 'required|string|max:255',
+        'gross_area' => 'required|numeric',
+        'net_area' => 'required|numeric',
+        'status' => 'required|in:pending,inprogress,complete',
+        'type' => 'required|string',
+        'description' => 'nullable|string',
+        'image' => 'nullable|image|max:2048',
+    ]);
 
-        if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('public/images', ['disk' => 'public']);
-            $validated['image'] = basename($path);
-        }
-
-        Floor::create($validated);
-
-        return redirect()->route('floors.index')->with('success', 'Floor created successfully.');
+    if ($request->hasFile('image')) {
+        $path = $request->file('image')->store('public/images', ['disk' => 'public']);
+        $validated['image'] = basename($path);
     }
+
+    $floor = Floor::create($validated);
+
+    // ✅ Return JSON for AJAX
+    return response()->json([
+        'success' => true,
+        'message' => 'Floor added successfully!',
+        'data' => $floor
+    ]);
+}
+
 
     public function show($id)
     {

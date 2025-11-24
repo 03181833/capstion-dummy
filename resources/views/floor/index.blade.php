@@ -14,7 +14,8 @@
 
     <div class="d-flex justify-content-between mb-3">
         <h4>Floors</h4>
-        <form class="d-flex" method="GET" action="{{ route('floors.index') }}">
+        <form class="d-flex" 
+        method="GET" action="{{ route('floors.index') }}">
             <input type="text" name="q" class="form-control me-2"
                    placeholder="Search..." value="{{ request('q') }}">
             <button class="btn btn-primary">Search</button>
@@ -60,7 +61,8 @@
                                     <i class="bi bi-pencil"></i>
                                 </a>
 
-                                <form action="{{ route('floors.destroy', $floor->id) }}" method="POST"
+                                <form 
+                                action="{{ route('floors.destroy', $floor->id) }}" method="POST"
                                       onsubmit="return confirm('Delete this floor?');">
                                     @csrf
                                     @method('DELETE')
