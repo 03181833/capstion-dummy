@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\FloorController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProductController;
 
 // -------------------------
 //  Public auth routes
@@ -50,4 +51,20 @@ Route::middleware('auth')->group(function () {
         Route::post('/update/{id}', [FloorController::class, 'update'])->name('floors.update');
         Route::delete('/delete/{id}', [FloorController::class, 'destroy'])->name('floors.destroy');
     });
+
+   // Product routes
+Route::prefix('products')->group(function () {
+    Route::get('/create', [ProductController::class, 'create'])->name('products.create');
+    Route::post('/store', [ProductController::class, 'store'])->name('products.store');
+    Route::get('/', [ProductController::class, 'index'])->name('products.index');
+
+    // Edit & Update
+    Route::get('/{id}/edit', [ProductController::class, 'edit'])->name('products.edit');
+    Route::put('/{id}', [ProductController::class, 'update'])->name('products.update');
+    Route::get('/products/{id}', [ProductController::class, 'show'])->name('products.show');
+
+
+    // Delete
+    Route::delete('/{id}', [ProductController::class, 'destroy'])->name('products.destroy');
+});
 });

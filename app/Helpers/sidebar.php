@@ -20,9 +20,17 @@ if(!function_exists('getSidebarMenus')) {
                     ['title' => 'Add Floor', 'route' => 'floors.create'],
                     ['title' => 'Floor List', 'route' => 'floors.index']
                 ]
+            ],
+
+            // Products Module
+            [
+                'title' => 'Products',
+                'icon' => 'bi-box-seam',
+                'submenus' => [
+                    ['title' => 'Add Product', 'route' => 'products.create'],
+                    ['title' => 'Product List', 'route' => 'products.index']
+                ]
             ]
         ];
     }
 }
-
-

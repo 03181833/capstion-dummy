@@ -1,0 +1,16 @@
+Product :
+
+name, 
+type (installment, rental)
+
+dp_percentage
+possession_percentage
+no_of_installments
+installment_plan
+
+expiry_date 
+
+max_rental_percentage
+min_rental_percentage
+
+is_active
