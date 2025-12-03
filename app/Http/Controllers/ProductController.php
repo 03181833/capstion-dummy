@@ -14,36 +14,40 @@ class ProductController extends Controller
     }
 
     // Store new product
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'type' => 'required|in:installment,rental',
-            'expiry_date' => 'nullable|date',
-            'is_active' => 'required|boolean',
+   public function store(Request $request)
+{
+    $validated = $request->validate([
+        'name' => 'required|string|max:255',
+        'type' => 'required|in:installment,rental',
+        'expiry_date' => 'nullable|date',
+        'is_active' => 'required|boolean',
 
-            'dp_percentage' => 'required_if:type,installment|nullable|numeric|min:0|max:100',
-            'possession_percentage' => 'required_if:type,installment|nullable|numeric|min:0|max:100',
-            'no_of_installments' => 'required_if:type,installment|nullable|integer|min:1',
-            'installment_plan' => 'required_if:type,installment|nullable|string|max:255',
+        'dp_percentage' => 'required_if:type,installment|nullable|numeric|min:0|max:100',
+        'possession_percentage' => 'required_if:type,installment|nullable|numeric|min:0|max:100',
+        'no_of_installments' => 'required_if:type,installment|nullable|integer|min:1',
+        'installment_plan' => 'required_if:type,installment|nullable|string|max:255',
 
-            'max_rental_percentage' => 'required_if:type,rental|nullable|numeric|min:0|max:100',
-            'min_rental_percentage' => 'required_if:type,rental|nullable|numeric|min:0|max:100',
-        ]);
+        'max_rental_percentage' => 'required_if:type,rental|nullable|numeric|min:0|max:100',
+        'min_rental_percentage' => 'required_if:type,rental|nullable|numeric|min:0|max:100',
+    ]);
 
-        Product::create($validated);
+    Product::create($validated);
 
-        return redirect()->route('products.create')->with('success', 'Product created successfully!');
-    }
+    // Redirect to listing page
+    return redirect()->route('products.index')
+                     ->with('success', 'Product created successfully!');
+}
+
 
     // List all products
     public function index()
     {
-        $products = Product::all();
+       $products = Product::paginate(10);
+
         return view('products.index', compact('products'));
     }
 
-    // Show single product details
+    // Show single product details  
     public function show($id)
     {
         $product = Product::findOrFail($id);

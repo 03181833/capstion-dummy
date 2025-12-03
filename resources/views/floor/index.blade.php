@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Floor List')
+
 @section('action')
     <a href="{{ route('floors.create') }}" class="btn btn-primary">Add Floor</a>
 @endsection
@@ -8,14 +9,23 @@
 @section('content')
 <div class="container-fluid mt-2">
 
+    {{-- SweetAlert Success Message --}}
     @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
+        <script>
+            Swal.fire({
+                icon: 'success',
+                title: '{{ session('success') }}',
+                timer: 2000,
+                showConfirmButton: false
+            });
+        </script>
     @endif
 
     <div class="d-flex justify-content-between mb-3">
         <h4>Floors</h4>
-        <form class="d-flex" 
-        method="GET" action="{{ route('floors.index') }}">
+
+        {{-- Search Bar --}}
+        <form class="d-flex" method="GET" action="{{ route('floors.index') }}">
             <input type="text" name="q" class="form-control me-2"
                    placeholder="Search..." value="{{ request('q') }}">
             <button class="btn btn-primary">Search</button>
@@ -44,7 +54,7 @@
 
                         <td>
                             @if($floor->image)
-                                <img src="{{ asset('storage/public/images/'.$floor->image) }}"
+                                <img src="{{ asset('storage/public/images/' . $floor->image) }}"
                                      class="img-thumbnail"
                                      style="width:100px; height:80px; object-fit:cover;">
                             @else
@@ -54,29 +64,43 @@
 
                         <td>
                             <div class="d-flex justify-content-center">
-                                <a href="{{ route('floors.show', $floor->id) }}" class="btn btn-info btn-sm me-1">
+
+                                {{-- View --}}
+                                <a href="{{ route('floors.show', $floor->id) }}" 
+                                   class="btn btn-info btn-sm me-1">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                <a href="{{ route('floors.edit', $floor->id) }}" class="btn btn-warning btn-sm me-1">
+
+                                {{-- Edit --}}
+                                <a href="{{ route('floors.edit', $floor->id) }}" 
+                                   class="btn btn-warning btn-sm me-1">
                                     <i class="bi bi-pencil"></i>
                                 </a>
 
-                                <form 
-                                action="{{ route('floors.destroy', $floor->id) }}" method="POST"
-                                      onsubmit="return confirm('Delete this floor?');">
+                                {{-- Delete Button --}}
+                                <button class="btn btn-danger btn-sm deleteBtn" 
+                                        data-id="{{ $floor->id }}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+
+                                {{-- Hidden Delete Form --}}
+                                <form id="delete-form-{{ $floor->id }}" 
+                                      action="{{ route('floors.destroy', $floor->id) }}" 
+                                      method="POST" 
+                                      style="display: none;">
                                     @csrf
                                     @method('DELETE')
-                                    <button class="btn btn-danger btn-sm">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
                                 </form>
+
                             </div>
                         </td>
                     </tr>
 
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-muted">No floors found</td>
+                            <td colspan="5" class="text-center text-muted">
+                                No floors found
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -89,4 +113,28 @@
         </div>
     </div>
 </div>
+
+{{-- SweetAlert Delete Confirmation --}}
+<script>
+document.querySelectorAll('.deleteBtn').forEach(button => {
+    button.addEventListener('click', function () {
+        let id = this.getAttribute('data-id');
+
+        Swal.fire({
+            title: "Are you sure?",
+            text: "This floor will be permanently deleted!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#3085d6",
+            confirmButtonText: "Yes, delete it!"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('delete-form-' + id).submit();
+            }
+        });
+    });
+});
+</script>
+
 @endsection
