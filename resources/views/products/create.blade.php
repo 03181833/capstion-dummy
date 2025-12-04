@@ -75,14 +75,15 @@
                     {{-- Rental Fields --}}
                     <div id="rental_fields" style="display:none;">
                         <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label class="form-label">Max Rental Percentage</label>
-                                <input type="number" step="0.01" name="max_rental_percentage" class="form-control">
-                            </div>
 
                             <div class="col-md-6">
                                 <label class="form-label">Min Rental Percentage</label>
                                 <input type="number" step="0.01" name="min_rental_percentage" class="form-control">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Max Rental Percentage</label>
+                                <input type="number" step="0.01" name="max_rental_percentage" class="form-control">
                             </div>
                         </div>
                     </div>

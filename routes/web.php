@@ -24,6 +24,9 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::middleware('auth')->group(function () {
 
     // Dashboard
+    Route::get('/', function () {
+        return view('dashboard');
+    })->name('home');
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
