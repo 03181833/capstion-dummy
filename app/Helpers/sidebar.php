@@ -30,6 +30,16 @@ if(!function_exists('getSidebarMenus')) {
                     ['title' => 'Add Product', 'route' => 'products.create'],
                     ['title' => 'Product List', 'route' => 'products.index']
                 ]
+            ],
+
+            // Inventory Module
+            [
+                'title' => 'Inventory',
+                'icon' => 'bi-stack',
+                'submenus' => [
+                    ['title' => 'Add Inventory', 'route' => 'inventories.create'],
+                    ['title' => 'Inventory List', 'route' => 'inventories.index']
+                ]
             ]
         ];
     }

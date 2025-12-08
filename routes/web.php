@@ -5,7 +5,7 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\FloorController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductController;
-
+use App\Http\Controllers\InventoryController;
 // -------------------------
 //  Public auth routes
 // -------------------------
@@ -69,5 +69,19 @@ Route::prefix('products')->group(function () {
 
     // Delete
     Route::delete('/{id}', [ProductController::class, 'destroy'])->name('products.destroy');
+});
+
+
+Route::prefix('inventory')->group(function () {
+    Route::get('/add', [InventoryController::class, 'create'])->name('inventories.create');
+    Route::post('/store', [InventoryController::class, 'store'])->name('inventories.store');
+    Route::get('/list', [InventoryController::class, 'index'])->name('inventories.index');
+    Route::get('/view/{id}', [InventoryController::class, 'show'])->name('inventories.show');
+    Route::get('/edit/{id}', [InventoryController::class, 'edit'])->name('inventories.edit');
+    Route::post('/update/{id}', [InventoryController::class, 'update'])->name('inventories.update');
+    Route::delete('/delete/{id}', [InventoryController::class, 'destroy'])->name('inventories.destroy');
+
+    // AJAX for floors
+    Route::get('/ajax/floors/{projectId}', [InventoryController::class, 'getFloors']);
 });
 });
