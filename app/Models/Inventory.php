@@ -58,4 +58,9 @@ class Inventory extends Model
             }
         });
     }
+
+    public function products()
+    {
+        return $this->belongsToMany(Product::class, 'inventory_product', 'inventory_id', 'product_id');
+    }
 }

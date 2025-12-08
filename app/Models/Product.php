@@ -18,4 +18,14 @@ class Product extends Model
         'expiry_date',
         'is_active'
     ];
+
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true)->where('expiry_date', '>', now());
+    }
+
+    public function scopeInstallmentRange($query, $min, $max)
+    {
+        return $query->whereBetween('no_of_installments', [$min, $max]);
+    }
 }

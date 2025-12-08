@@ -62,7 +62,7 @@
                     <select name="product_ids[]" class="form-select" multiple>
                         @foreach($products as $product)
                             <option value="{{ $product->id }}" {{ in_array($product->id, $inventory->product_ids ?? []) ? 'selected' : '' }}>
-                                {{ $product->product_name }}
+                                {{ $product->name }}
                             </option>
                         @endforeach
                     </select>

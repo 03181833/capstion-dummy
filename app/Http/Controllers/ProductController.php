@@ -41,18 +41,22 @@ class ProductController extends Controller
 
     // List all products
     public function index()
-    {
-       $products = Product::paginate(10);
+{
+    // Get products with 2 to 8 installments
+    $products = Product::installmentRange(2, 8)->paginate(10);
 
-        return view('products.index', compact('products'));
-    }
+    // Or, if you also want only active products
+    // $products = Product::active()->installmentRange(2, 8)->paginate(10);
 
-    // Show single product details  
-    public function show($id)
-    {
-        $product = Product::findOrFail($id);
-        return view('products.show', compact('product'));
-    }
+    return view('products.index', compact('products'));
+}
+
+// Show single product details  
+public function show($id)
+{
+    $product = Product::findOrFail($id);
+    return view('products.show', compact('product'));
+}
 
     // Show edit form
     public function edit($id)

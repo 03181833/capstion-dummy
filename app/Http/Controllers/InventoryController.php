@@ -10,19 +10,22 @@ use Illuminate\Http\Request;
 
 class InventoryController extends Controller
 {
+    // Inventory List
     public function index()
     {
-        $inventories = Inventory::with(['project', 'floor'])->orderBy('created_at', 'desc')->paginate(10);
+        $inventories = Inventory::with(['project', 'floor', 'products'])->orderBy('created_at', 'desc')->paginate(10);
         return view('inventories.index', compact('inventories'));
     }
 
+    // Show create form
     public function create()
     {
         $projects = Project::all();
-        $products = Product::all();
+        $products = Product::select('id', 'name')->active()->get(); // fetch products for multi-select
         return view('inventories.create', compact('projects', 'products'));
     }
 
+    // Store inventory
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -31,25 +34,42 @@ class InventoryController extends Controller
             'inventory_name' => 'required|string|max:255',
             'rate_per_sqft' => 'required|numeric',
             'total_sqft' => 'required|numeric',
-            'is_active' => 'sometimes|boolean',
+            'total_amount' => 'nullable|numeric',
+            'is_active' => 'required|boolean',
             'product_ids' => 'nullable|array',
             'product_ids.*' => 'exists:products,id',
         ]);
 
-        Inventory::create($validated);
+        $validated['total_amount'] = $validated['rate_per_sqft'] * $validated['total_sqft'];
+        $inventory = Inventory::create($validated);
 
-        return redirect()->route('inventories.index')->with('success', 'Inventory added successfully!');
+        // Attach products (if any)
+        if(isset($validated['product_ids'])) {
+            $inventory->products()->sync($validated['product_ids']);
+        }
+
+        return redirect()->route('inventories.index')->with('success', 'Inventory added successfully.');
     }
 
+    // Show inventory
+    public function show($id)
+    {
+        $inventory = Inventory::with(['project', 'floor', 'products'])->findOrFail($id);
+        return view('inventories.show', compact('inventory'));
+    }
+
+    // Edit inventory
     public function edit($id)
     {
         $inventory = Inventory::findOrFail($id);
         $projects = Project::all();
-        $products = Product::all();
         $floors = Floor::where('project_id', $inventory->project_id)->get();
-        return view('inventories.edit', compact('inventory', 'projects', 'products', 'floors'));
+        $products = Product::all();
+
+        return view('inventories.edit', compact('inventory', 'projects', 'floors', 'products'));
     }
 
+    // Update inventory
     public function update(Request $request, $id)
     {
         $inventory = Inventory::findOrFail($id);
@@ -60,29 +80,33 @@ class InventoryController extends Controller
             'inventory_name' => 'required|string|max:255',
             'rate_per_sqft' => 'required|numeric',
             'total_sqft' => 'required|numeric',
-            'is_active' => 'sometimes|boolean',
+            'total_amount' => 'nullable|numeric',
+            'is_active' => 'required|boolean',
             'product_ids' => 'nullable|array',
             'product_ids.*' => 'exists:products,id',
         ]);
 
+        $validated['total_amount'] = $validated['rate_per_sqft'] * $validated['total_sqft'];
         $inventory->update($validated);
 
-        return redirect()->route('inventories.index')->with('success', 'Inventory updated successfully!');
+        if(isset($validated['product_ids'])) {
+            $inventory->products()->sync($validated['product_ids']);
+        }
+
+        return redirect()->route('inventories.index')->with('success', 'Inventory updated successfully.');
     }
 
+    // Delete inventory
     public function destroy($id)
     {
-        Inventory::findOrFail($id)->delete();
-        return redirect()->route('inventories.index')->with('success', 'Inventory deleted successfully!');
+        $inventory = Inventory::findOrFail($id);
+        $inventory->products()->detach();
+        $inventory->delete();
+
+        return redirect()->route('inventories.index')->with('success', 'Inventory deleted successfully.');
     }
 
-    public function show($id)
-    {
-        $inventory = Inventory::with(['project', 'floor'])->findOrFail($id);
-        return view('inventories.show', compact('inventory'));
-    }
-
-    // AJAX: Get Floors by Project
+    // AJAX: fetch floors by project
     public function getFloors($projectId)
     {
         $floors = Floor::where('project_id', $projectId)->get();
