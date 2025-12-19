@@ -45,7 +45,7 @@ class ProductController extends Controller
     // Get products with 2 to 8 installments
     $products = Product::installmentRange(2, 8)->paginate(10);
 
-    // Or, if you also want only active products
+    // Or, if you also want only active products 
     // $products = Product::active()->installmentRange(2, 8)->paginate(10);
 
     return view('products.index', compact('products'));

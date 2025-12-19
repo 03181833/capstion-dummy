@@ -35,4 +35,10 @@ class Floor extends Model
 
         return Storage::url('floors/' . $this->image);
     }
+
+    public function inventories()
+{
+    return $this->hasMany(Inventory::class);
+}
+
 }

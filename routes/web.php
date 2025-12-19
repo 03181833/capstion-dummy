@@ -84,4 +84,23 @@ Route::prefix('inventory')->group(function () {
     // AJAX for floors
     Route::get('/ajax/floors/{projectId}', [InventoryController::class, 'getFloors']);
 });
+
+// AJAX: get product JSON by id (used by inventory create page)
+// AJAX: return multiple products by ids (query param ids[]=1&ids[]=2 or ids[]=1,2)
+Route::get('/inventory/ajax/products', function (\Illuminate\Http\Request $request) {
+    $ids = $request->query('ids', $request->query('ids') ? $request->query('ids') : []);
+    if (!is_array($ids)) {
+        // if passed as comma list, convert to array
+        $ids = explode(',', $ids);
+    }
+    return \App\Models\Product::whereIn('id', $ids)
+        ->select('id','name','type','dp_percentage','possession_percentage',
+            'no_of_installments','installment_plan','max_rental_percentage',
+            'min_rental_percentage','expiry_date','is_active')
+        ->get();
+});
+Route::get('/inventory-report', [InventoryController::class, 'report'])
+    ->name('inventory.report');
+
+
 });

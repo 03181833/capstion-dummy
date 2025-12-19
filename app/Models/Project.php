@@ -24,4 +24,10 @@ class Project extends Model
     {
         return $this->hasMany(Floor::class);
     }
+
+    public function inventories()
+    {
+        return $this->hasMany(Inventory::class);
+    }
+
 }

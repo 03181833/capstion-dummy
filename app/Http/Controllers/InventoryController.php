@@ -112,4 +112,18 @@ class InventoryController extends Controller
         $floors = Floor::where('project_id', $projectId)->get();
         return response()->json($floors);
     }
+   public function report()
+{
+    $inventories = Inventory::with([
+        'project:id,name,gross_area,net_area,type', // only required columns
+        'floor:id,project_id,name,gross_area,net_area,status,type', // select only needed columns
+        'products:id,name,type,no_of_installments,max_rental_percentage' // select only needed columns
+    ])->get();
+
+   // check the array
+
+    return view('inventories.report', compact('inventories'));
+}
+
+
 }
