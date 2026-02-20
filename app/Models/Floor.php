@@ -10,6 +10,9 @@ class Floor extends Model
 {
     use HasFactory;
 
+    /**
+     * Mass assignable fields
+     */
     protected $fillable = [
         'project_id',
         'name',
@@ -18,27 +21,45 @@ class Floor extends Model
         'status',
         'type',
         'description',
-        'image'
+        'image',
     ];
 
+    /**
+     * Mutator: store floor name in uppercase
+     */
+    public function setNameAttribute($value): void
+    {
+        $this->attributes['name'] = strtoupper(trim($value));
+    }
+
+    /**
+     * Relationship: Floor belongs to Project
+     */
     public function project()
     {
-        return $this->belongsTo(Project::class);
+         return $this->belongsTo(Project::class);
     }
 
-    // ' Image URL accessor (Fixes display issue)
-    public function getImageUrlAttribute()
-    {
-        if (!$this->image) {
-            return null;
-        }
-
-        return Storage::url('floors/' . $this->image);
-    }
-
+    /**
+     * Relationship: Floor has many inventories
+     */
     public function inventories()
-{
-    return $this->hasMany(Inventory::class);
-}
+    {
+        return $this->hasMany(Inventory::class);
+    }
 
+    /**
+     * Accessor: full image URL
+     */
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image
+            ? Storage::url('public/images/' . $this->image)
+            : null;
+    }
+
+    public static function log(): string
+    {
+        return "Floor Log";
+    }
 }

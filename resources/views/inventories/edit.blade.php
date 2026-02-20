@@ -20,7 +20,7 @@
                             </option>
                         @endforeach
                     </select>
-                </div>
+                </div> 
 
                 <div class="col-md-4">
                     <label class="form-label">Floor</label>

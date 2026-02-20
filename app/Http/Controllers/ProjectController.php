@@ -7,10 +7,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class ProjectController extends Controller
-{
-    public function index(Request $request)
+{ 
+    public function index(Request $request)  
     {
-        // optional search query: ?q=...
+        // optional   arch query: ?q=...
         $q = $request->query('q');
         $query = Project::query();
 
@@ -71,7 +71,10 @@ class ProjectController extends Controller
         // $project->image = $validatedData['image'] ?? null;
         // $project->save();
 
-        Project::create($validatedData);
+     $project = Project::create($validatedData);
+
+event(new \App\Events\ProjectCreated($project));
+
 
         // redirect to list so user can see the created item
         return redirect()->route('projects.index')->with('success', 'Project created successfully.');
@@ -113,7 +116,7 @@ class ProjectController extends Controller
             if ($project->image && Storage::disk('public')->exists('public/images/' . $project->image)) {
                 Storage::disk('public')->delete('public/images/' . $project->image);
             }
-            $path = $request->file('image')->store('public/images', [
+            $path = $request->file('image')->store('public/images', [ 
                 'disk' => 'public'
             ]);
             $validatedData['image'] = basename($path);

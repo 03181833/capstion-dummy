@@ -18,8 +18,8 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th>Name</th>
-                        <th>Project</th>
+                        <th>Name</th>  
+                        <th>Project</th>   
                         <th>Floor</th>
                         <th>Rate/Sqft</th>
                         <th>Total Sqft</th>
@@ -30,7 +30,7 @@
                 </thead>
 
                 <tbody>
-                    @forelse($inventories as $inv)
+                    @forelse($inventories as $inv) 
                         <tr>
                             <td>{{ $inv->inventory_name }}</td>
                             <td>{{ $inv->project_name }}</td>

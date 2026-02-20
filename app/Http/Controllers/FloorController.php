@@ -48,7 +48,7 @@ class FloorController extends Controller
         $path = $request->file('image')->store('public/images', ['disk' => 'public']);
         $validated['image'] = basename($path);
     }
-
+    $log = Floor::log(); // Example usage of new log method
     $floor = Floor::create($validated);
 
     // ✅ Return JSON for AJAX

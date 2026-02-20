@@ -37,14 +37,16 @@ if (!function_exists('getSidebarMenus')) {
 
             // Inventory Module
             [
-                'title' => 'Inventory',
-                'icon'  => 'bi-stack',
-                'submenus' => [
-                    ['title' => 'Add Inventory',    'route' => 'inventories.create'],
-                    ['title' => 'Inventory List',   'route' => 'inventories.index'],
-                    ['title' => 'Inventory Report', 'route' => 'inventory.report'], // ✅ NEW
-                ]
-            ],
+    'title' => 'Inventory',
+    'icon'  => 'bi-stack',
+    'submenus' => [
+        ['title' => 'Add Inventory',    'route' => 'inventories.create'],
+        ['title' => 'Inventory List',   'route' => 'inventories.index'],
+        ['title' => 'Inventory Report (Eloquent)', 'route' => 'inventory.report'],
+        ['title' => 'Inventory Report (QB)',        'route' => 'inventory.report.qb'], // ✅ CAPS QB
+    ]
+],
+
 
         ];
     }

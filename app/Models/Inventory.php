@@ -23,7 +23,7 @@ class Inventory extends Model
     protected $casts = [
         'product_ids' => 'array',
         'is_active' => 'boolean',
-        'rate_per_sqft' => 'decimal:2',
+        'rate_per_sqft' => 'decimal:2', 
         'total_sqft' => 'decimal:2',
         'total_amount' => 'decimal:2',
     ];

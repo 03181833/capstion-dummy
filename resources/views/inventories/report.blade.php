@@ -24,7 +24,7 @@
                                 <th>Products</th>
                                 <th>Product Types</th>
 
-                                <th>Floor</th>
+                              <th>Floor</th>
                                 <th>Floor Status</th>
                                 <th>Floor Gross</th>
                                 <th>Floor Net</th>
@@ -62,7 +62,7 @@
                                     </td>
 
                                     {{-- Floor --}}
-                                    <td>{{ $inventory->floor->name ?? '-' }}</td>
+                                    <td>{{ $inventory-> floor->name ?? '-' }}</td>
                                     <td>{{ $inventory->floor->status ?? '-' }}</td>
                                     <td>{{ $inventory->floor->gross_area ?? '-' }}</td>
                                     <td>{{ $inventory->floor->net_area ?? '-' }}</td>
@@ -80,10 +80,18 @@
                         </tbody>
                     </table>
                 </div>
-
+ 
             </div>     
         </div>
     </div>
 </div>
 @endsection
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
  
